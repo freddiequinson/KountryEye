@@ -962,7 +962,7 @@ export default function SettingsPage({ consoleSection }: { consoleSection?: 'Use
                 </Stack>
               </SectionCard>}
 
-              <SectionCard title="VAT" description="Added on top of each product's base price. The POS shows prices with VAT included and receipts show the breakdown.">
+              <SectionCard title="VAT" description="Added on top of each product's base price. The POS shows prices with VAT included and receipts show the breakdown. At 20%, receipts split it into VAT 15%, NHIL 2.5% and GETFund 2.5%.">
                 <Flex gap="12px" align="end" wrap="wrap">
                   <Field label="VAT rate (%)" w="auto">
                     <Input variant="main" type="number" min={0} max={100} step="0.01" w="160px" value={vatInput ?? String(vatRate)} onChange={(e) => setVatInput(e.target.value)} />

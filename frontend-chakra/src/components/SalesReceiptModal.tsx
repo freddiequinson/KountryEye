@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Badge, Box, Button, Flex, IconButton } from '@chakra-ui/react'
 import { MdClose, MdDownload, MdEmail, MdPhone, MdPrint } from 'react-icons/md'
 import { AppModal } from '@/components/ui'
+import { taxLines } from '@/lib/money'
 
 interface SaleItem {
   id: number
@@ -222,12 +223,12 @@ export function SalesReceiptModal({ isOpen, onClose, sale }: { isOpen: boolean; 
                     <span>-{formatCurrency(discount)}</span>
                   </div>
                 )}
-                {vat > 0 && (
-                  <div style={s.sum}>
-                    <span style={{ ...s.label, fontSize: 12 }}>VAT ({vatRate}%)</span>
-                    <span>{formatCurrency(vat)}</span>
+                {taxLines(vat, vatRate).map((line) => (
+                  <div key={line.label} style={s.sum}>
+                    <span style={{ ...s.label, fontSize: 12 }}>{line.label}</span>
+                    <span>{formatCurrency(line.amount)}</span>
                   </div>
-                )}
+                ))}
                 <div style={{ ...s.sum, borderTop: rule, marginTop: '3mm', paddingTop: '3mm' }}>
                   <span style={{ ...s.label, fontSize: 13 }}>Total</span>
                   <span style={{ fontWeight: 800, fontSize: 13 }}>{formatCurrency(sale.total_amount)}</span>
