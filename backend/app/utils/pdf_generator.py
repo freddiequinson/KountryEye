@@ -7,6 +7,8 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, Flowable
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 
+from app.services.vat import tax_lines
+
 
 # ---------------------------------------------------------------------------
 # A5 receipt design shared by the payment receipt and the checkout receipt:
@@ -286,8 +288,7 @@ def generate_receipt_pdf(receipt_data: dict) -> BytesIO:
     if discount > 0:
         totals.append(["DISCOUNT", f"-{_money(discount)}"])
     if vat > 0:
-        rate = receipt_data.get("vat_rate")
-        totals.append([f"VAT ({float(rate):g}%)" if rate else "VAT", _money(vat)])
+        totals += [[label, _money(amount)] for label, amount in tax_lines(vat, receipt_data.get("vat_rate"))]
     totals.append(["TOTAL", _money(total)])
     final_color = _INK
     if balance_due > 0:
@@ -412,8 +413,7 @@ def generate_checkout_receipt_pdf(visit, patient, summary: dict, branch=None, is
     if (totals.get("discount") or 0) > 0:
         rows.append(["DISCOUNT", f"-{_money(totals.get('discount'))}"])
     if (totals.get("vat_total") or 0) > 0:
-        rate = totals.get("vat_rate")
-        rows.append([f"VAT ({float(rate):g}%)" if rate else "VAT", _money(totals.get("vat_total"))])
+        rows += [[label, _money(amount)] for label, amount in tax_lines(totals.get("vat_total"), totals.get("vat_rate"))]
     rows += [
         ["GRAND TOTAL", _money(totals.get('grand_total', 0))],
         ["TOTAL PAID", _money(totals.get('total_paid', 0))],

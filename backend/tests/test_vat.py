@@ -69,3 +69,17 @@ async def test_checkout_invoice_adds_up(client, auth, vat15):
     assert round(sm["subtotal"] - sm["discount"] + sm["vat_total"], 2) == sm["grand_total"]
     pdf = await client.get(f"/api/v1/checkout/visits/{v['id']}/checkout-receipt", headers=auth("frontdesk"))
     assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF"
+
+
+def test_tax_lines_split_the_20_percent_rate():
+    from decimal import Decimal as D
+    from app.services.vat import tax_lines
+    # Same figures as a printed Ghana VAT slip: 223.82 + 44.78 = 268.60
+    assert tax_lines(D("44.78"), D("20.00")) == [("VAT (15%)", D("33.58")), ("NHIL (2.5%)", D("5.60")), ("GETFUND (2.5%)", D("5.60"))]
+    for pesewas in range(1, 3000):
+        tax = D(pesewas) / 100
+        lines = tax_lines(tax, 20)
+        assert sum(a for _, a in lines) == tax and all(a >= 0 for _, a in lines)
+    assert tax_lines(30, 15) == [("VAT (15%)", D("30.00"))]  # receipts from before the change
+    assert tax_lines(30, None) == [("VAT", D("30.00"))]
+    assert tax_lines(0, 20) == []
